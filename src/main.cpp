@@ -48,7 +48,7 @@ class GoreNode : public CCNode {
         for (auto object : CCArrayExt<GameObject*>(layer->m_objects)) {
             if (object->m_objectType != GameObjectType::Solid) continue;
             float x = object->getPositionX();
-            if (x > at.x - 400.f && x < at.x + 700.f) m_solids.push_back(object->getObjectRect());
+            if (x > at.x - 700.f && x < at.x + 700.f) m_solids.push_back(object->getObjectRect());
         }
     }
     std::vector<Bit> m_bits;
@@ -175,11 +175,14 @@ public:
             auto gm = GameManager::get();
             m_ship = player->m_isBird
                 ? makeIcon(gm->getPlayerBird(), IconType::Ufo)
-                : makeIcon(gm->getPlayerShip(), IconType::Ship);
+                : player->m_isPlatformer
+                    ? makeIcon(gm->getPlayerJetpack(), IconType::Jetpack)
+                    : makeIcon(gm->getPlayerShip(), IconType::Ship);
             m_ship->setScale(player->getScale());
             m_ship->setPosition(at);
             this->addChild(m_ship, 3);
-            m_shipVel = ccp(190.f, 110.f);
+            // fly off the way you were facing
+            m_shipVel = ccp(player->m_isGoingLeft ? -190.f : 190.f, 110.f);
         }
         this->scheduleUpdate();
     }
