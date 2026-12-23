@@ -95,6 +95,8 @@ public:
         bool ship = player->m_isShip;
         bool spike = hazard && hazard->m_objectRadius <= 0.f;
 
+        FMODAudioEngine::sharedEngine()->playEffect("blood.ogg"_spr); // every gamemode
+
         if (ship && spike && Mod::get()->getSettingValue<bool>("impale")) {
             auto rect = hazard->getObjectRect();
             bool above = at.y > rect.getMidY();
@@ -116,7 +118,6 @@ public:
         }
 
         if (ship) {
-            FMODAudioEngine::sharedEngine()->playEffect("blood.ogg"_spr);
             m_ship = makeIcon(GameManager::get()->getPlayerShip(), IconType::Ship);
             m_ship->setScale(player->getScale());
             m_ship->setPosition(at);
