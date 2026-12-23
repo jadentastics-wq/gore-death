@@ -141,7 +141,7 @@ public:
 
         auto at = player->getPosition();
         findBlocks(at);
-        bool ship = player->m_isShip;
+        bool ship = player->m_isShip || player->m_isBird; // flying vehicles
         bool spike = hazard && hazard->m_objectRadius <= 0.f;
 
         FMODAudioEngine::sharedEngine()->playEffect("blood.ogg"_spr); // every gamemode
@@ -172,7 +172,10 @@ public:
         }
 
         if (ship) {
-            m_ship = makeIcon(GameManager::get()->getPlayerShip(), IconType::Ship);
+            auto gm = GameManager::get();
+            m_ship = player->m_isBird
+                ? makeIcon(gm->getPlayerBird(), IconType::Ufo)
+                : makeIcon(gm->getPlayerShip(), IconType::Ship);
             m_ship->setScale(player->getScale());
             m_ship->setPosition(at);
             this->addChild(m_ship, 3);
@@ -255,7 +258,7 @@ class $modify(GorePlayLayer, PlayLayer) {
         // skip the anticheat spike, noclip, and repeat calls
         if (wasDead || object == m_anticheatSpike || !player->m_isDead) return;
 
-        bool ship = player->m_isShip;
+        bool ship = player->m_isShip || player->m_isBird; // flying vehicles
         if (auto gore = GoreNode::create(player, object)) {
             gore->setID("gore"_spr);
             gore->setTag(GORE_ID);
