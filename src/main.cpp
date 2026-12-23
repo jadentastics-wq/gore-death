@@ -182,7 +182,7 @@ public:
             m_ship->setPosition(at);
             this->addChild(m_ship, 3);
             // fly off the way you were facing
-            m_shipVel = ccp(player->m_isGoingLeft ? -311.6f : 311.6f, 110.f); // 1x speed
+            m_shipVel = ccp(player->m_isGoingLeft ? -190.f : 190.f, 110.f);
         }
         this->scheduleUpdate();
     }
