@@ -1,17 +1,16 @@
 {
   "geode": "6.1.0",
-  "gd": { "win": "2.2091", "android": "2.2091", "mac": "2.2091", "ios": "2.2091" },
-  "id": "jadentastics.gore-death",
+  "gd": { "android": "2.2091" },
+  "version": "v2.0.0",
+  "id": "jadentastics-wq.gore-death",
   "name": "Gore Death",
-  "version": "v1.0.0",
-  "developer": "jadentastics",
-  "description": "Deaths burst into blood, chunks and splatter.",
+  "developer": "jadentastics-wq",
+  "description": "Gorier deaths, with ship crashes.",
   "settings": {
-    "enabled": { "name": "Enable Gore", "type": "bool", "default": true },
-    "gore-amount": { "name": "Gore Amount", "type": "float", "default": 1.0, "min": 0.25, "max": 3.0, "control": { "slider": true } },
-    "blood-color": { "name": "Blood Color", "type": "color", "default": "#A00008" },
-    "chunks": { "name": "Flying Chunks", "type": "bool", "default": true },
-    "stains": { "name": "Lasting Stains", "description": "Blood stays between attempts until you leave the level.", "type": "bool", "default": true },
-    "flash": { "name": "Red Screen Flash", "description": "Turn off if you are sensitive to flashing.", "type": "bool", "default": true }
+    "blood-amount": { "name": "Blood Amount (%)", "type": "int", "default": 100, "min": 0, "max": 200, "control": { "slider": true } },
+    "explosion-power": { "name": "Vehicle Explosion Power (%)", "type": "int", "default": 100, "min": 25, "max": 200, "control": { "slider": true } },
+    "impale": { "name": "Cube Sticks on Spike (Ship)", "type": "bool", "default": true },
+    "respawn-time": { "name": "Respawn Time (s)", "type": "float", "default": 2.0, "min": 0.5, "max": 5.0 },
+    "ship-respawn-time": { "name": "Ship Crash Respawn Time (s)", "type": "float", "default": 3.0, "min": 1.0, "max": 6.0 }
   }
 }
