@@ -34,6 +34,13 @@ class GoreNode : public CCNode {
         auto icon = SimplePlayer::create(1);
         icon->updatePlayerFrame(frame, type);
         icon->setColors(gm->colorForIdx(gm->getPlayerColor()), gm->colorForIdx(gm->getPlayerColor2()));
+        if (Mod::get()->getSettingValue<bool>("glow")) {
+            // your glow color if icon glow is on, otherwise your second color
+            int idx = gm->getPlayerGlow() ? gm->getPlayerGlowColor() : gm->getPlayerColor2();
+            icon->setGlowOutline(gm->colorForIdx(idx));
+        } else {
+            icon->disableGlowOutline();
+        }
         return icon;
     }
 
