@@ -91,7 +91,7 @@ public:
         if (ship && spike && Mod::get()->getSettingValue<bool>("impale")) {
             auto rect = hazard->getObjectRect();
             bool above = at.y > rect.getMidY();
-            m_wound = { rect.getMidX(), above ? rect.getMaxY() - 4.f : rect.getMinY() + 4.f };
+            m_wound = ccp(rect.getMidX(), above ? rect.getMaxY() - 4.f : rect.getMinY() + 4.f);
             m_impaled = true;
 
             auto cube = makeIcon(GameManager::get()->getPlayerFrame(), IconType::Cube);
@@ -113,7 +113,7 @@ public:
             m_ship->setScale(player->getScale());
             m_ship->setPosition(at);
             this->addChild(m_ship, 3);
-            m_shipVel = { 190.f, 110.f };
+            m_shipVel = ccp(190.f, 110.f);
         }
         this->scheduleUpdate();
     }
@@ -154,7 +154,7 @@ public:
             b.pos = b.pos + b.vel * dt;
             if (b.gravity && b.pos.y <= FLOOR_Y && b.vel.y < 0) {
                 b.pos.y = FLOOR_Y + rnd(0, 1.5f);
-                b.vel = { 0, 0 };
+                b.vel = ccp(0, 0);
                 b.gravity = false; // settles and stays
             }
             m_draw->drawDot(b.pos, b.size, b.color);
