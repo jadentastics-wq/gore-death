@@ -21,7 +21,15 @@ struct Bit {
     bool gravity;
 };
 
+struct Piece {
+    CCDrawNode* node;
+    CCPoint vel;
+    float spin;
+    bool resting;
+};
+
 class GoreNode : public CCNode {
+    std::vector<Piece> m_pieces;
     std::vector<Bit> m_bits;
     CCDrawNode* m_draw = nullptr;
     SimplePlayer* m_ship = nullptr;
@@ -74,6 +82,25 @@ class GoreNode : public CCNode {
         FMODAudioEngine::sharedEngine()->playEffect("metalexplode.ogg"_spr);
     }
 
+    void breakApart(CCPoint at, float scale) {
+        auto gm = GameManager::get();
+        auto first = ccc4FFromccc3B(gm->colorForIdx(gm->getPlayerColor()));
+        auto second = ccc4FFromccc3B(gm->colorForIdx(gm->getPlayerColor2()));
+        for (int i = 0; i < 10; i++) {
+            float r = rnd(4.f, 8.f) * scale;
+            CCPoint shape[4] = {
+                ccp(-r, rnd(-r, 0)), ccp(rnd(-r, 0), r),
+                ccp(r, rnd(0, r) * .5f), ccp(rnd(0, r), -r * .7f)
+            };
+            auto node = CCDrawNode::create();
+            node->setBlendFunc({ GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA });
+            node->drawPolygon(shape, 4, i % 2 ? second : first, .8f, { 0.f, 0.f, 0.f, 1.f });
+            node->setPosition(at + ccp(rnd(-8, 8), rnd(-8, 8)));
+            this->addChild(node, 3);
+            m_pieces.push_back({ node, ccp(rnd(-170, 170), rnd(60, 280)), rnd(-500, 500), false });
+        }
+    }
+
 public:
     static GoreNode* create(PlayerObject* player, GameObject* hazard) {
         auto node = new GoreNode();
@@ -117,6 +144,11 @@ public:
             }
         }
 
+        if (player->m_isRobot || player->m_isSpider || player->m_isSwing) {
+            breakApart(at, player->getScale());
+            FMODAudioEngine::sharedEngine()->playEffect("metalexplode.ogg"_spr);
+        }
+
         if (ship) {
             m_ship = makeIcon(GameManager::get()->getPlayerShip(), IconType::Ship);
             m_ship->setScale(player->getScale());
@@ -150,6 +182,18 @@ public:
                 add({ m_wound + ccp(rnd(-3, 3), -6), { 0, -10 }, rnd(.8f, 1.8f),
                       { .6f, 0, 0, 1 }, -1.f, true });
             }
+        }
+
+        for (auto& piece : m_pieces) {
+            if (piece.resting) continue;
+            piece.vel.y -= 600.f * dt;
+            auto pos = piece.node->getPosition() + piece.vel * dt;
+            piece.node->setRotation(piece.node->getRotation() + piece.spin * dt);
+            if (pos.y <= FLOOR_Y + 4.f && piece.vel.y < 0) {
+                pos.y = FLOOR_Y + 4.f;
+                piece.resting = true;
+            }
+            piece.node->setPosition(pos);
         }
 
         m_draw->clear();
