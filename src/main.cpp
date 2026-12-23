@@ -166,7 +166,7 @@ public:
             }
         }
 
-        if (player->m_isRobot || player->m_isSpider || player->m_isSwing) {
+        if (player->m_isRobot || player->m_isSpider || player->m_isSwing || player->m_isDart) {
             breakApart(at, player->getScale());
             FMODAudioEngine::sharedEngine()->playEffect("metalexplode.ogg"_spr);
         }
