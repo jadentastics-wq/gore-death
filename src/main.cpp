@@ -21,11 +21,6 @@ struct Bit {
     bool gravity;
 };
 
-static void playModSound(char const* file) {
-    auto path = Mod::get()->getResourcesDir() / file;
-    FMODAudioEngine::sharedEngine()->playEffect(geode::utils::string::pathToString(path));
-}
-
 class GoreNode : public CCNode {
     std::vector<Bit> m_bits;
     CCDrawNode* m_draw = nullptr;
@@ -76,7 +71,7 @@ class GoreNode : public CCNode {
             add({ at, { rnd(-220, 220) * p, rnd(60, 300) * p }, rnd(1.5f, 4),
                   { .35f, .35f, .38f, 1.f }, -1.f, true });
         }
-        playModSound("metalexplode.ogg");
+        FMODAudioEngine::sharedEngine()->playEffect("metalexplode.ogg"_spr);
     }
 
 public:
@@ -121,7 +116,7 @@ public:
         }
 
         if (ship) {
-            playModSound("blood.ogg");
+            FMODAudioEngine::sharedEngine()->playEffect("blood.ogg"_spr);
             m_ship = makeIcon(GameManager::get()->getPlayerShip(), IconType::Ship);
             m_ship->setScale(player->getScale());
             m_ship->setPosition(at);
