@@ -30,6 +30,27 @@ struct Piece {
 
 class GoreNode : public CCNode {
     std::vector<Piece> m_pieces;
+    std::vector<CCRect> m_solids;
+
+    // highest block top (or the ground) under x, at or below fromY
+    float surface(float x, float fromY) {
+        float best = FLOOR_Y;
+        for (auto const& r : m_solids) {
+            float top = r.getMaxY();
+            if (x >= r.getMinX() && x <= r.getMaxX() && top <= fromY + 1.f && top > best) best = top;
+        }
+        return best;
+    }
+
+    void findBlocks(CCPoint at) {
+        auto layer = PlayLayer::get();
+        if (!layer) return;
+        for (auto object : CCArrayExt<GameObject*>(layer->m_objects)) {
+            if (object->m_objectType != GameObjectType::Solid) continue;
+            float x = object->getPositionX();
+            if (x > at.x - 400.f && x < at.x + 700.f) m_solids.push_back(object->getObjectRect());
+        }
+    }
     std::vector<Bit> m_bits;
     CCDrawNode* m_draw = nullptr;
     SimplePlayer* m_ship = nullptr;
@@ -119,6 +140,7 @@ public:
         this->addChild(m_draw, 2);
 
         auto at = player->getPosition();
+        findBlocks(at);
         bool ship = player->m_isShip;
         bool spike = hazard && hazard->m_objectRadius <= 0.f;
 
@@ -164,12 +186,18 @@ public:
 
         if (m_ship) {
             m_shipVel.y -= 320.f * dt;
+            float oldY = m_ship->getPositionY();
             auto pos = m_ship->getPosition() + m_shipVel * dt;
+            float ground = surface(pos.x, oldY - 8.f);
+            bool landed = pos.y - 8.f <= ground;
+            if (landed) pos.y = ground + 8.f;
+            bool wall = false;
+            for (auto const& r : m_solids) wall = wall || r.containsPoint(pos);
             m_ship->setPosition(pos);
             m_ship->setRotation(m_ship->getRotation() + 260.f * dt);
             add({ pos, { rnd(-10, 10), rnd(5, 30) }, rnd(3, 6),
                   { .15f, .15f, .15f, .55f }, rnd(.4f, .8f), false });
-            if (pos.y <= FLOOR_Y + 8.f || m_time > 2.5f) {
+            if (landed || wall || m_time > 4.f) {
                 explode(pos);
                 m_ship->removeFromParent();
                 m_ship = nullptr;
@@ -189,8 +217,9 @@ public:
             piece.vel.y -= 600.f * dt;
             auto pos = piece.node->getPosition() + piece.vel * dt;
             piece.node->setRotation(piece.node->getRotation() + piece.spin * dt);
-            if (pos.y <= FLOOR_Y + 4.f && piece.vel.y < 0) {
-                pos.y = FLOOR_Y + 4.f;
+            float ground = surface(pos.x, piece.node->getPositionY() - 4.f);
+            if (pos.y <= ground + 4.f && piece.vel.y < 0) {
+                pos.y = ground + 4.f;
                 piece.resting = true;
             }
             piece.node->setPosition(pos);
@@ -204,9 +233,11 @@ public:
                 continue;
             }
             if (b.gravity) b.vel.y -= 600.f * dt;
+            float oldY = b.pos.y;
             b.pos = b.pos + b.vel * dt;
-            if (b.gravity && b.pos.y <= FLOOR_Y && b.vel.y < 0) {
-                b.pos.y = FLOOR_Y + rnd(0, 1.5f);
+            float ground = b.gravity ? surface(b.pos.x, oldY) : FLOOR_Y;
+            if (b.gravity && b.pos.y <= ground && b.vel.y < 0) {
+                b.pos.y = ground + rnd(0, 1.5f);
                 b.vel = ccp(0, 0);
                 b.gravity = false; // settles and stays
             }
