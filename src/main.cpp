@@ -48,7 +48,7 @@ class GoreNode : public CCNode {
         for (auto object : CCArrayExt<GameObject*>(layer->m_objects)) {
             if (object->m_objectType != GameObjectType::Solid) continue;
             float x = object->getPositionX();
-            if (x > at.x - 700.f && x < at.x + 700.f) m_solids.push_back(object->getObjectRect());
+            if (x > at.x - 1300.f && x < at.x + 1300.f) m_solids.push_back(object->getObjectRect());
         }
     }
     std::vector<Bit> m_bits;
@@ -182,7 +182,7 @@ public:
             m_ship->setPosition(at);
             this->addChild(m_ship, 3);
             // fly off the way you were facing
-            m_shipVel = ccp(player->m_isGoingLeft ? -190.f : 190.f, 110.f);
+            m_shipVel = ccp(player->m_isGoingLeft ? -311.6f : 311.6f, 110.f); // 1x speed
         }
         this->scheduleUpdate();
     }
