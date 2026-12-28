@@ -53,22 +53,25 @@ class GoreNode : public CCNode {
     }
     std::vector<Bit> m_bits;
     CCDrawNode* m_draw = nullptr;
-    SimplePlayer* m_ship = nullptr;
+    CCNode* m_ship = nullptr;
     CCPoint m_shipVel, m_wound;
     float m_time = 0.f, m_drip = 0.f;
     bool m_impaled = false;
 
-    static SimplePlayer* makeIcon(int frame, IconType type) {
-        auto gm = GameManager::get();
-        auto icon = SimplePlayer::create(1);
-        icon->updatePlayerFrame(frame, type);
-        icon->setColors(gm->colorForIdx(gm->getPlayerColor()), gm->colorForIdx(gm->getPlayerColor2()));
-        if (Mod::get()->getSettingValue<bool>("glow")) {
-            // your glow color if icon glow is on, otherwise your second color
-            int idx = gm->getPlayerGlow() ? gm->getPlayerGlowColor() : gm->getPlayerColor2();
-            icon->setGlowOutline(gm->colorForIdx(idx));
-        } else {
-            icon->disableGlowOutline();
+    // copy the pictures the player is wearing right now, so icons
+    // from mods like More Icons show up too
+    static CCNode* copyIcon(CCSprite* glow, CCSprite* second, CCSprite* first, CCSprite* extra) {
+        auto icon = CCNode::create();
+        if (!Mod::get()->getSettingValue<bool>("glow")) glow = nullptr;
+        CCSprite* layers[] = { glow, second, first, extra };
+        for (int i = 0; i < 4; i++) {
+            auto source = layers[i];
+            // the main picture is always copied; the others only if shown
+            if (!source || (i != 2 && !source->isVisible())) continue;
+            auto copy = CCSprite::createWithSpriteFrame(source->displayFrame());
+            if (!copy) continue;
+            copy->setColor(source->getColor());
+            icon->addChild(copy, i);
         }
         return icon;
     }
@@ -152,7 +155,8 @@ public:
             m_wound = ccp(rect.getMidX(), above ? rect.getMaxY() - 4.f : rect.getMinY() + 4.f);
             m_impaled = true;
 
-            auto cube = makeIcon(GameManager::get()->getPlayerFrame(), IconType::Cube);
+            auto cube = copyIcon(player->m_iconGlow, player->m_iconSpriteSecondary,
+                player->m_iconSprite, player->m_iconSpriteWhitener);
             cube->setScale(.6f);
             cube->setPosition(m_wound);
             cube->setRotation(rnd(-35, 35));
@@ -172,12 +176,8 @@ public:
         }
 
         if (ship) {
-            auto gm = GameManager::get();
-            m_ship = player->m_isBird
-                ? makeIcon(gm->getPlayerBird(), IconType::Ufo)
-                : player->m_isPlatformer
-                    ? makeIcon(gm->getPlayerJetpack(), IconType::Jetpack)
-                    : makeIcon(gm->getPlayerShip(), IconType::Ship);
+            m_ship = copyIcon(player->m_vehicleGlow, player->m_vehicleSpriteSecondary,
+                player->m_vehicleSprite, player->m_vehicleSpriteWhitener);
             m_ship->setScale(player->getScale());
             m_ship->setPosition(at);
             this->addChild(m_ship, 3);
